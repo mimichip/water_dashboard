@@ -1,8 +1,7 @@
 """API that lets Grafana use the Kelantan water demand model.
 
 Start command on Render:  uvicorn main:app --host 0.0.0.0 --port $PORT
-Needs the environment variable API_KEY. Reuses src/forecast.py, so Grafana and
-the Streamlit app calculate forecasts in the same way.
+Needs the environment variable API_KEY. The forecasts are calculated in src/forecast.py.
 """
 import json
 import os
@@ -42,7 +41,7 @@ def check_key(x_api_key: Annotated[str, Header()] = ""):
 app = FastAPI(title="Kelantan water demand API")
 PROTECTED = [Depends(check_key)]
 
-# Same limits as the sliders in the Streamlit app
+# Limits for the scenario inputs
 Years = Annotated[int, Query(ge=1, le=15)]
 Temp = Annotated[float, Query(ge=-3, le=5)]
 Rain = Annotated[float, Query(ge=-50, le=50)]

@@ -1,4 +1,4 @@
-"""Scenario forecasting logic (no Streamlit code here, so it is easy to test)."""
+"""Scenario forecasting logic used by the API in main.py."""
 import joblib
 import numpy as np
 import pandas as pd

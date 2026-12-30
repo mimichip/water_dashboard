@@ -1,12 +1,11 @@
 # Kelantan Water Demand Forecasting Dashboard
 
-Compares Random Forest, XGBoost and ANN, and forecasts with a hybrid of two of them. Grafana dashboard (through the API in `main.py`) and Streamlit app. **All data are for Kelantan only.**
+Compares Random Forest, XGBoost and ANN, and forecasts with a hybrid of two of them. Render runs the API in `main.py`, and the Grafana dashboard reads from it. **All data are for Kelantan only.**
 
 ## Folder map
 ```
-app.py                    entry point (navigation + routing)
-utils.py                  loading helpers + data-status flags 
-pages_code/               page_1_introduction, page_2_dashboard, page_3_data_overview, page_4_model_evaluation
+main.py                   API that Grafana reads (runs on Render)
+grafana_dashboard.json    Grafana dashboard, import this file into Grafana
 src/prepare_data.py       builds all data files from data/raw/ (Kelantan filter is enforced)
 src/tariff.py             Kelantan water tariff table (typed from the regulations)
 src/config.py             DEMAND_IS_REAL flag (placeholder or real AKSB demand)
@@ -25,7 +24,6 @@ pip install -r requirements.txt
 python src/prepare_data.py           (rebuilds the data files)
 python src/select_hybrid.py          (chooses the hybrid pair, about half a minute)
 python src/train.py                  (trains the models, about 1 minute)
-streamlit run app.py
 ```
 
 ## When real AKSB monthly data arrive
@@ -35,5 +33,7 @@ streamlit run app.py
 2. In `src/config.py` set `DEMAND_IS_REAL = True`. The hybrid pair is then chosen by cross-validation on the real monthly data.
 3. Run `python src/train.py`, then commit and push (see below) so the online version updates.
 
-## Put it online (Streamlit Community Cloud, free)
-See DEPLOY_ONLINE.md.
+## Put it online (Render + Grafana)
+1. Push to GitHub. Render installs `requirements-api.txt` and starts the API with
+   `uvicorn main:app --host 0.0.0.0 --port $PORT`. It needs the environment variable `API_KEY`.
+2. If `grafana_dashboard.json` changed, import it again in Grafana.

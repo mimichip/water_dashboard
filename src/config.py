@@ -1,4 +1,4 @@
-"""Settings shared by the training script, the API and the Streamlit pages."""
+"""Settings for the training script."""
 
 # Set DEMAND_IS_REAL = True ONLY when demand_mld and production_mld in data/master_dataset.csv
 # hold real AKSB monthly data, then re-run `python src/train.py`.
