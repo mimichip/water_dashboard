@@ -33,6 +33,12 @@ python src/train.py                  (trains the models, about 1 minute)
 2. In `src/config.py` set `DEMAND_IS_REAL = True`. The hybrid pair is then chosen by cross-validation on the real monthly data.
 3. Run `python src/train.py`, then commit and push (see below) so the online version updates.
 
+## Supply indicators
+`/forecast` and `/kpis` also compare the forecast with the supply capacity after water losses:
+- production required = demand / (1 - water losses)
+- reserve margin = (capacity - production required) / capacity, with a target of 15%
+- the default losses are the latest real Kelantan value in `data/kelantan_annual.csv` (53.8% in 2022)
+
 ## Put it online (Render + Grafana)
 1. Push to GitHub. Render installs `requirements-api.txt` and starts the API with
    `uvicorn main:app --host 0.0.0.0 --port $PORT`. It needs the environment variable `API_KEY`.

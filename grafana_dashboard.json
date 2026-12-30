@@ -350,6 +350,24 @@
           }
         ],
         "hide": 0
+      },
+      {
+        "type": "textbox",
+        "name": "losses",
+        "label": "Water losses (%)",
+        "query": "53.8",
+        "current": {
+          "text": "53.8",
+          "value": "53.8"
+        },
+        "options": [
+          {
+            "text": "53.8",
+            "value": "53.8",
+            "selected": true
+          }
+        ],
+        "hide": 0
       }
     ]
   },
@@ -365,11 +383,11 @@
         "x": 0,
         "y": 0,
         "w": 24,
-        "h": 3
+        "h": 4
       },
       "options": {
         "mode": "markdown",
-        "content": "**⚠️ Development data in use.** Monthly water demand and production are synthetic placeholders until the AKSB data arrive, so forecasts and accuracy scores are **not valid findings** yet. Weather, population and tariff are real Kelantan data."
+        "content": "**⚠️ Development data in use.** Monthly water demand and production are synthetic placeholders until the AKSB data arrive, so forecasts and accuracy scores are **not valid findings** yet. Weather, population and tariff are real Kelantan data.\n\nProduction required and reserve margin include **water losses** (default 53.8%, the real Kelantan figure for 2022). The reserve target is 15% of capacity."
       }
     },
     {
@@ -378,7 +396,7 @@
       "title": "Demand expected, first 12 months (MLD)",
       "gridPos": {
         "x": 0,
-        "y": 3,
+        "y": 4,
         "w": 6,
         "h": 4
       },
@@ -397,7 +415,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}",
+          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -450,7 +468,7 @@
       "title": "Change from baseline",
       "gridPos": {
         "x": 6,
-        "y": 3,
+        "y": 4,
         "w": 6,
         "h": 4
       },
@@ -469,7 +487,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}",
+          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -522,7 +540,7 @@
       "title": "Peak demand (MLD)",
       "gridPos": {
         "x": 12,
-        "y": 3,
+        "y": 4,
         "w": 6,
         "h": 4
       },
@@ -541,7 +559,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}",
+          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -591,10 +609,10 @@
     {
       "id": 5,
       "type": "stat",
-      "title": "Minimum supply margin (MLD)",
+      "title": "Production required at peak (MLD)",
       "gridPos": {
         "x": 18,
-        "y": 3,
+        "y": 4,
         "w": 6,
         "h": 4
       },
@@ -613,7 +631,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}",
+          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -622,8 +640,8 @@
           "filters": [],
           "columns": [
             {
-              "selector": "min_margin",
-              "text": "Minimum supply margin (MLD)",
+              "selector": "production_required",
+              "text": "Production required at peak (MLD)",
               "type": "number"
             }
           ]
@@ -639,12 +657,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "blue",
                 "value": null
-              },
-              {
-                "color": "green",
-                "value": 0
               }
             ]
           }
@@ -662,15 +676,339 @@
         "colorMode": "value",
         "graphMode": "none",
         "textMode": "value"
-      }
+      },
+      "description": "Peak demand divided by (1 - water losses)."
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Supply status",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "status",
+              "text": "Supply status",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "SHORTAGE": {
+                  "color": "red",
+                  "index": 0
+                },
+                "BELOW TARGET": {
+                  "color": "orange",
+                  "index": 1
+                },
+                "ON TARGET": {
+                  "color": "green",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "SHORTAGE: production required is above capacity. BELOW TARGET: reserve is under 15%."
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Lowest reserve margin (% of capacity)",
+      "gridPos": {
+        "x": 6,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "reserve_pct",
+              "text": "Lowest reserve margin (% of capacity)",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 15
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "(Capacity - production required) / capacity, in the worst month."
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Months below the 15% reserve target",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "months_below_target",
+              "text": "Months below the 15% reserve target",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": ""
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Highest losses for a 15% reserve (%)",
+      "gridPos": {
+        "x": 18,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "/kpis?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "max_loss_pct",
+              "text": "Highest losses for a 15% reserve (%)",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Losses must fall to this level for a 15% reserve in the peak month. 0% means the target cannot be met by loss reduction alone."
     },
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Historical and predicted water demand",
+      "title": "Demand, production required and capacity",
       "gridPos": {
         "x": 0,
-        "y": 7,
+        "y": 12,
         "w": 24,
         "h": 10
       },
@@ -719,7 +1057,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "url": "/forecast?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}",
+          "url": "/forecast?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -740,6 +1078,11 @@
             {
               "selector": "scenario",
               "text": "Scenario forecast",
+              "type": "number"
+            },
+            {
+              "selector": "production_required",
+              "text": "Production required (with losses)",
               "type": "number"
             },
             {
@@ -841,6 +1184,21 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Production required (with losses)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              }
+            ]
           }
         ]
       },
@@ -859,10 +1217,10 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Supply margin: capacity minus demand (MLD)",
+      "title": "Reserve margin after water losses (% of capacity)",
       "gridPos": {
         "x": 0,
-        "y": 17,
+        "y": 22,
         "w": 24,
         "h": 7
       },
@@ -881,7 +1239,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "url": "/forecast?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}",
+          "url": "/forecast?years=${years}&d_temp=${d_temp}&d_rain=${d_rain}&d_hum=${d_hum}&pop_growth=${pop_growth}&d_tariff=${d_tariff}&capacity=${capacity}&losses=${losses}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -895,8 +1253,13 @@
               "type": "timestamp"
             },
             {
-              "selector": "margin",
-              "text": "Margin",
+              "selector": "reserve_pct",
+              "text": "Reserve margin",
+              "type": "number"
+            },
+            {
+              "selector": "reserve_target",
+              "text": "Target (15%)",
               "type": "number"
             }
           ]
@@ -904,7 +1267,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
+          "unit": "percent",
           "color": {
             "mode": "thresholds"
           },
@@ -916,8 +1279,12 @@
                 "value": null
               },
               {
-                "color": "green",
+                "color": "orange",
                 "value": 0
+              },
+              {
+                "color": "green",
+                "value": 15
               }
             ]
           },
@@ -926,7 +1293,49 @@
             "fillOpacity": 70
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Target (15%)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FADE2A"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -946,7 +1355,7 @@
       "title": "Model test period: actual and predicted",
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 29,
         "w": 14,
         "h": 9
       },
@@ -1017,7 +1426,87 @@
             "axisLabel": "MLD"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actual"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ANN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hybrid"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "XGBoost"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Random Forest"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1037,7 +1526,7 @@
       "title": "Model accuracy on the test period",
       "gridPos": {
         "x": 14,
-        "y": 24,
+        "y": 29,
         "w": 10,
         "h": 9
       },
@@ -1099,7 +1588,7 @@
       "title": "Choosing the hybrid: error on real yearly Kelantan demand (RMSE, MLD)",
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 38,
         "w": 24,
         "h": 9
       },
