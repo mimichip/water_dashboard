@@ -18,7 +18,7 @@ def show(df, pages):
 
     st.markdown(
         "This dashboard supports **Air Kelantan Sdn Bhd (AKSB)** in anticipating monthly water demand. "
-        "It combines three machine learning models into one hybrid forecast and lets operators test "
+        "It trains three machine learning models, combines two of them into one hybrid forecast and lets operators test "
         "scenarios such as hotter weather, heavier rain, population growth or a tariff change.")
     st.button("Open the dashboard →", on_click=go_to, args=(pages[1],), type="primary")
 
@@ -36,7 +36,7 @@ def show(df, pages):
         st.subheader("Objectives")
         st.markdown(
             "1. Analyse the factors (consumption, climate, socioeconomic, tariff) that influence water demand.\n"
-            "2. Develop and evaluate a hybrid model (Random Forest, XGBoost, ANN) for monthly demand.\n"
+            "2. Develop and compare Random Forest, XGBoost, ANN and a two-model hybrid for monthly demand.\n"
             "3. Provide an interactive dashboard with KPIs to support decisions.")
 
     st.divider()
@@ -44,7 +44,7 @@ def show(df, pages):
     steps = [("1. Data", "Kelantan weather, tariff, population and water records aligned to monthly values"),
              ("2. Split", "Chronological 70% training / 30% testing, no shuffling"),
              ("3. Models", "Random Forest, XGBoost and ANN tuned with time-series cross-validation"),
-             ("4. Hybrid", "Weighted blend of the three forecasts"),
+             ("4. Hybrid", f"Weighted blend of two forecasts: {utils.hybrid_name()}"),
              ("5. Dashboard", "Scenario inputs, KPIs, charts and model evaluation")]
     for col, (head, text) in zip(st.columns(len(steps)), steps):
         with col:
@@ -56,7 +56,7 @@ def show(df, pages):
     table = pd.DataFrame(
         [{"Data": d, "Source": s, "Status": "✅ Real data" if ok else "🕓 Placeholder (awaiting real data)"}
          for d, s, ok in utils.DATA_STATUS])
-    extra = pd.DataFrame([{"Data": "Annual water consumption and production (not used for training)",
+    extra = pd.DataFrame([{"Data": "Annual water consumption and production (used to choose the hybrid pair)",
                            "Source": "OpenDOSM, Kelantan, annual, ends 2022", "Status": "✅ Real data"}])
     st.dataframe(pd.concat([table, extra], ignore_index=True), hide_index=True, use_container_width=True)
     st.caption("All data are for Kelantan only. The modelling period is January 2021 to December 2025 "

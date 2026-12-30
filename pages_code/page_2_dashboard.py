@@ -138,7 +138,7 @@ def show(df):
 
     # -------------------------------------------------------------- main page
     st.title("FORECASTING WATER DEMAND & SUPPLY")
-    st.caption("Kelantan regional network · Hybrid ML (Random Forest + XGBoost + ANN)")
+    st.caption(f"Kelantan regional network · Hybrid ML ({utils.hybrid_name()})")
     utils.sample_data_banner()
 
     if "sorter_version" not in st.session_state:

@@ -34,6 +34,20 @@ def show(df):
             "- **RMSE**: like MAE but penalises large errors more, important for avoiding supply shortfalls.\n"
             "- **R²**: share of the variation in demand explained by the model (closer to 1 is better).")
 
+    st.subheader("How the hybrid pair was chosen")
+    st.markdown(f"The hybrid blends **{utils.hybrid_name()}**, chosen by {metrics['chosen_by']}.")
+    sel = utils.load_selection()
+    if sel is not None and not utils.DEMAND_IS_REAL:
+        (a, b), (c, d) = sel["choose_years"], sel["check_years"]
+        st.dataframe(pd.DataFrame(sel["table"]).rename(columns={
+            "model": "Model", "rmse_choose": f"RMSE {a}–{b}, used to choose (MLD)",
+            "rmse_check": f"RMSE {c}–{d}, check only (MLD)"}), hide_index=True, use_container_width=True)
+        st.caption("Real yearly Kelantan consumption (OpenDOSM). Each year is forecast using only the years "
+                   "before it. There are only 10 test years, so small differences are not meaningful.")
+    else:
+        st.dataframe(pd.DataFrame([{"Pair": " + ".join(p["pair"]), "Cross-validation RMSE (MLD)": round(p["cv_rmse"], 3)}
+                                   for p in metrics["pairs"]]), hide_index=True, use_container_width=True)
+
     left, right = st.columns(2)
     with left:
         st.subheader("Error comparison")

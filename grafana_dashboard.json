@@ -1092,6 +1092,68 @@
         "overrides": []
       },
       "options": {}
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Choosing the hybrid: error on real yearly Kelantan demand (RMSE, MLD)",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "/hybrid-selection",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "model",
+              "text": "Model",
+              "type": "string"
+            },
+            {
+              "selector": "rmse_choose",
+              "text": "2013-2017 (used to choose)",
+              "type": "number"
+            },
+            {
+              "selector": "rmse_check",
+              "text": "2018-2022 (check only)",
+              "type": "number"
+            },
+            {
+              "selector": "chosen",
+              "text": "Chosen",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
     }
   ]
 }

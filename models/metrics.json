@@ -16,14 +16,44 @@
       "R2": 0.8279588192393649
     },
     "Hybrid (Blend)": {
-      "MAE": 2.100389704437112,
-      "RMSE": 3.201849328491926,
-      "R2": 0.7197477480530814
+      "MAE": 1.852603983883417,
+      "RMSE": 2.79247645293769,
+      "R2": 0.7868298611719848
     }
   },
   "weights": {
-    "Random Forest": 0.3342534948725562,
-    "XGBoost": 0.28312827819510644,
-    "ANN": 0.3826182269323373
-  }
+    "XGBoost": 0.42527940592178887,
+    "ANN": 0.5747205940782112
+  },
+  "hybrid": [
+    "XGBoost",
+    "ANN"
+  ],
+  "chosen_by": "real yearly Kelantan consumption (src/select_hybrid.py)",
+  "pairs": [
+    {
+      "pair": [
+        "Random Forest",
+        "XGBoost"
+      ],
+      "cv_rmse": 3.861551160740238,
+      "test_rmse": 3.8029197471346747
+    },
+    {
+      "pair": [
+        "Random Forest",
+        "ANN"
+      ],
+      "cv_rmse": 3.1744289729243094,
+      "test_rmse": 3.1753374559252223
+    },
+    {
+      "pair": [
+        "XGBoost",
+        "ANN"
+      ],
+      "cv_rmse": 3.4454505939336357,
+      "test_rmse": 2.79247645293769
+    }
+  ]
 }

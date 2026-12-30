@@ -1,8 +1,11 @@
-"""Train RF + XGBoost + ANN, blend them, and save everything the dashboard needs.
+"""Train RF, XGBoost and ANN, blend the chosen TWO, and save everything the dashboard needs.
 
-Run after `python src/prepare_data.py`:  python src/train.py
+Run after `python src/prepare_data.py` and `python src/select_hybrid.py`:  python src/train.py
 """
+import itertools
 import json
+import os
+import sys
 import warnings
 
 import joblib
@@ -12,9 +15,13 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 from sklearn.neural_network import MLPRegressor
+from sklearn.base import clone
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from xgboost import XGBRegressor
+
+sys.path.insert(0, os.path.dirname(__file__))
+from config import DEMAND_IS_REAL  # noqa: E402
 
 warnings.filterwarnings("ignore")
 
@@ -66,11 +73,35 @@ for name, search in searches.items():
     preds[name] = models[name].predict(X_test)
     print(name, "best params:", search.best_params_)
 
-# 3. Blending layer: inverse-RMSE weights (better model -> bigger weight).
+# 3. Blending layer: two models, inverse-RMSE weights (better model -> bigger weight).
 #    Weights use CV error on the training data, NOT test error, to avoid leakage.
-inv = {k: 1 / v for k, v in cv_rmse.items()}
-weights = {k: v / sum(inv.values()) for k, v in inv.items()}
+def pair_weights(pair):
+    inv = {k: 1 / cv_rmse[k] for k in pair}
+    return {k: v / sum(inv.values()) for k, v in inv.items()}
+
+
+# Compare the three possible pairs by CV on the training period
+folds = list(cv.split(X_train))
+fold_preds = {m: [clone(models[m]).fit(X_train[a], y_train[a]).predict(X_train[b]) for a, b in folds]
+              for m in models}
+pairs = []
+for pair in itertools.combinations(models, 2):
+    w = pair_weights(pair)
+    fold_rmse = [np.sqrt(mean_squared_error(y_train[b], sum(w[k] * fold_preds[k][i] for k in pair)))
+                 for i, (_, b) in enumerate(folds)]
+    pairs.append({"pair": list(pair), "cv_rmse": float(np.mean(fold_rmse)),
+                  "test_rmse": float(np.sqrt(mean_squared_error(y_test, sum(w[k] * preds[k] for k in pair))))})
+
+if DEMAND_IS_REAL:      # real monthly demand: the lowest CV error decides (never the test error)
+    hybrid = min(pairs, key=lambda p: p["cv_rmse"])["pair"]
+    chosen_by = "cross-validation on the monthly training period"
+else:                   # placeholder demand cannot rank models: use the choice made on real yearly data
+    with open("models/hybrid_selection.json") as f:
+        hybrid = json.load(f)["pair"]
+    chosen_by = "real yearly Kelantan consumption (src/select_hybrid.py)"
+weights = pair_weights(hybrid)
 preds["Hybrid (Blend)"] = sum(weights[k] * preds[k] for k in weights)
+print("Hybrid:", " + ".join(hybrid), "| chosen by", chosen_by)
 
 for name, p in preds.items():
     metrics[name] = {
@@ -80,10 +111,11 @@ for name, p in preds.items():
     }
 
 # 4. Save artefacts
-joblib.dump({"models": models, "weights": weights, "scaler": scaler, "features": FEATURES},
+joblib.dump({"models": {k: models[k] for k in weights}, "weights": weights, "scaler": scaler, "features": FEATURES},
             "models/hybrid_model.joblib")
 with open("models/metrics.json", "w") as f:
-    json.dump({"metrics": metrics, "weights": weights}, f, indent=2)
+    json.dump({"metrics": metrics, "weights": weights, "hybrid": hybrid, "chosen_by": chosen_by,
+               "pairs": pairs}, f, indent=2)
 
 out = test[["date", TARGET]].copy()
 for name, p in preds.items():

@@ -28,6 +28,8 @@ DF = read_dates("master_dataset.csv")
 WEATHER = read_dates("weather_monthly.csv")
 TEST = read_dates("test_predictions.csv")
 METRICS = json.loads((ROOT / "models" / "metrics.json").read_text())
+SELECTION = json.loads((ROOT / "models" / "hybrid_selection.json").read_text())
+HYBRID = " + ".join(METRICS["weights"])
 ARTIFACTS = load_artifacts(ROOT / "models" / "hybrid_model.joblib")
 BASE_GROWTH = round(historical_growth_pct(DF), 1)
 
@@ -102,7 +104,7 @@ def kpis(years: Years = 1, d_temp: Temp = 0, d_rain: Rain = 0, d_hum: Hum = 0,
 
 @app.get("/evaluation", dependencies=PROTECTED)
 def evaluation():
-    return [{"model": m, **{k: round(v, 3) for k, v in vals.items()}}
+    return [{"model": m.replace("Blend", HYBRID), **{k: round(v, 3) for k, v in vals.items()}}
             for m, vals in METRICS["metrics"].items()]
 
 
@@ -110,3 +112,10 @@ def evaluation():
 def test_predictions():
     return records(TEST.rename(columns={"demand_mld": "actual", "Random Forest": "random_forest",
                                         "XGBoost": "xgboost", "ANN": "ann", "Hybrid (Blend)": "hybrid"}))
+
+
+@app.get("/hybrid-selection", dependencies=PROTECTED)
+def hybrid_selection():
+    """RMSE on real yearly Kelantan consumption, used to choose the two models in the hybrid."""
+    return [{**r, "chosen": "yes" if r["model"] == " + ".join(SELECTION["pair"]) else ""}
+            for r in SELECTION["table"]]

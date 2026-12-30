@@ -5,6 +5,7 @@ import os
 import pandas as pd
 import streamlit as st
 
+from src.config import DEMAND_IS_REAL
 from src.forecast import load_artifacts
 
 DATA_PATH = "data/master_dataset.csv"
@@ -14,15 +15,14 @@ TARIFF_PATH = "data/tariff_kelantan.csv"
 MODEL_PATH = "models/hybrid_model.joblib"
 METRICS_PATH = "models/metrics.json"
 PRED_PATH = "data/test_predictions.csv"
+SELECTION_PATH = "models/hybrid_selection.json"
 
 # ---------------------------------------------------------------------------------------
-# DATA STATUS FLAGS. Set DEMAND_IS_REAL = True ONLY when demand_mld and production_mld in
-# data/master_dataset.csv hold real AKSB monthly data, then re-run `python src/train.py`.
+# DATA STATUS FLAGS. DEMAND_IS_REAL is set in src/config.py, because the training script uses it too.
 # The warning banner on every page updates automatically.
 # ---------------------------------------------------------------------------------------
 WEATHER_IS_REAL = True        # temperature, rainfall, humidity <- MetMalaysia, Kota Bharu (received)
 SOCIO_IS_REAL = True          # population <- OpenDOSM; tariff <- Kelantan water-rate regulations (received)
-DEMAND_IS_REAL = False        # monthly demand_mld, production_mld <- AKSB (waiting for management approval)
 
 PRIMARY, SECONDARY, GREY = "#1f77b4", "#ff7f0e", "#8c8c8c"
 TRAIN_FRACTION = 0.70  # must match src/train.py
@@ -78,6 +78,19 @@ def get_artifacts():
 def load_metrics():
     with open(METRICS_PATH) as f:
         return json.load(f)
+
+
+@st.cache_data
+def load_selection():
+    """How the hybrid pair was chosen on real yearly data (None if select_hybrid.py has not been run)."""
+    if not os.path.exists(SELECTION_PATH):
+        return None
+    with open(SELECTION_PATH) as f:
+        return json.load(f)
+
+
+def hybrid_name() -> str:
+    return " + ".join(load_metrics()["weights"])
 
 
 @st.cache_data

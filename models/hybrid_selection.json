@@ -1,0 +1,52 @@
+{
+  "pair": [
+    "XGBoost",
+    "ANN"
+  ],
+  "data": "Kelantan yearly water consumption, OpenDOSM (real)",
+  "choose_years": [
+    2013,
+    2017
+  ],
+  "check_years": [
+    2018,
+    2022
+  ],
+  "table": [
+    {
+      "model": "Random Forest",
+      "rmse_choose": 23.12,
+      "rmse_check": 7.59
+    },
+    {
+      "model": "XGBoost",
+      "rmse_choose": 15.45,
+      "rmse_check": 5.81
+    },
+    {
+      "model": "ANN",
+      "rmse_choose": 12.35,
+      "rmse_check": 3.8
+    },
+    {
+      "model": "Random Forest + XGBoost",
+      "rmse_choose": 18.66,
+      "rmse_check": 6.26
+    },
+    {
+      "model": "Random Forest + ANN",
+      "rmse_choose": 13.17,
+      "rmse_check": 3.38
+    },
+    {
+      "model": "XGBoost + ANN",
+      "rmse_choose": 11.91,
+      "rmse_check": 3.65
+    },
+    {
+      "model": "Baseline (same as last year)",
+      "rmse_choose": 12.86,
+      "rmse_check": 4.69
+    }
+  ]
+}
