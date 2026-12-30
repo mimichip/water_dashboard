@@ -10,43 +10,43 @@
   ],
   "check_years": [
     2018,
-    2022
+    2024
   ],
   "table": [
     {
       "model": "Random Forest",
       "rmse_choose": 23.12,
-      "rmse_check": 7.59
+      "rmse_check": 6.82
     },
     {
       "model": "XGBoost",
       "rmse_choose": 15.45,
-      "rmse_check": 5.81
+      "rmse_check": 5.08
     },
     {
       "model": "ANN",
       "rmse_choose": 12.35,
-      "rmse_check": 3.8
+      "rmse_check": 4.91
     },
     {
       "model": "Random Forest + XGBoost",
       "rmse_choose": 18.66,
-      "rmse_check": 6.26
+      "rmse_check": 5.58
     },
     {
       "model": "Random Forest + ANN",
       "rmse_choose": 13.17,
-      "rmse_check": 3.38
+      "rmse_check": 4.07
     },
     {
       "model": "XGBoost + ANN",
       "rmse_choose": 11.91,
-      "rmse_check": 3.65
+      "rmse_check": 3.8
     },
     {
       "model": "Baseline (same as last year)",
       "rmse_choose": 12.86,
-      "rmse_check": 4.69
+      "rmse_check": 4.58
     }
   ]
 }

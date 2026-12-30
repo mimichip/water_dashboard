@@ -43,7 +43,7 @@ def show(df):
             "model": "Model", "rmse_choose": f"RMSE {a}–{b}, used to choose (MLD)",
             "rmse_check": f"RMSE {c}–{d}, check only (MLD)"}), hide_index=True, use_container_width=True)
         st.caption("Real yearly Kelantan consumption (OpenDOSM). Each year is forecast using only the years "
-                   "before it. There are only 10 test years, so small differences are not meaningful.")
+                   "before it. There are only 12 test years, so small differences are not meaningful.")
     else:
         st.dataframe(pd.DataFrame([{"Pair": " + ".join(p["pair"]), "Cross-validation RMSE (MLD)": round(p["cv_rmse"], 3)}
                                    for p in metrics["pairs"]]), hide_index=True, use_container_width=True)

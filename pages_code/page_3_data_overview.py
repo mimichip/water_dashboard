@@ -122,7 +122,7 @@ def annual_tab(a, tar):
         st.info("data/kelantan_annual.csv not found. Run `python src/prepare_data.py` first.")
         return
     st.caption("Source: OpenDOSM (Kelantan rows only) and Kelantan water-rate regulations. Real data, annual. "
-               "Water consumption and production are published only up to 2022.")
+               "Water consumption is published only up to 2024 and production up to 2022.")
     w = a.dropna(subset=["consumption_total"])
     last = w.iloc[-1]
     c1, c2, c3, c4 = st.columns(4)

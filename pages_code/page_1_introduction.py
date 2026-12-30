@@ -57,10 +57,10 @@ def show(df, pages):
         [{"Data": d, "Source": s, "Status": "✅ Real data" if ok else "🕓 Placeholder (awaiting real data)"}
          for d, s, ok in utils.DATA_STATUS])
     extra = pd.DataFrame([{"Data": "Annual water consumption and production (used to choose the hybrid pair)",
-                           "Source": "OpenDOSM, Kelantan, annual, ends 2022", "Status": "✅ Real data"}])
+                           "Source": "OpenDOSM, Kelantan, annual (consumption to 2024, production to 2022)", "Status": "✅ Real data"}])
     st.dataframe(pd.concat([table, extra], ignore_index=True), hide_index=True, use_container_width=True)
     st.caption("All data are for Kelantan only. The modelling period is January 2021 to December 2025 "
-               "(60 months). OpenDOSM publishes water consumption only as annual totals up to 2022, so the "
+               "(60 months). OpenDOSM publishes water consumption only as annual totals up to 2024, so the "
                "monthly demand needed for training must come from AKSB.")
 
     st.divider()

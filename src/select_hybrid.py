@@ -7,7 +7,7 @@ cannot show which hybrid is better. The yearly consumption is real, but short.
 
 Method (walk-forward): to forecast a year, train only on the years before it, then move on one year.
   2013-2017  CHOOSE: the pair with the lowest RMSE here is selected
-  2018-2022  CHECK : reported only, never used to choose
+  2018-2024  CHECK : reported only, never used to choose
 Each pair is a weighted average. The weights are 1/RMSE of each model on the training years only.
 The weather of the forecast year is taken as known, as in the dashboard's scenarios.
 """
@@ -28,14 +28,14 @@ from xgboost import XGBRegressor
 warnings.filterwarnings("ignore")
 
 FEATURES = ["previous_year", "population", "rainfall_total", "temperature_mean", "humidity_mean"]
-CHOOSE, CHECK = range(2013, 2018), range(2018, 2023)
+CHOOSE, CHECK = range(2013, 2018), range(2018, 2025)
 SEEDS = range(3)   # average a few random starts so the result does not depend on one lucky seed
 NAMES = ["Random Forest", "XGBoost", "ANN"]
 BASELINE = "Baseline (same as last year)"
 
 
 def make(name, seed):
-    """Small, fixed settings: with 6 to 15 training years there is too little data for a grid search."""
+    """Small, fixed settings: with 6 to 17 training years there is too little data for a grid search."""
     if name == "Random Forest":
         return RandomForestRegressor(n_estimators=200, max_depth=3, random_state=seed)
     if name == "XGBoost":

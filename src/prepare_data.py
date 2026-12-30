@@ -90,7 +90,7 @@ def build_annual(w, t):
     c = cons.pivot_table(index=cons["date"].dt.year, columns="sector", values="value")
     c.columns = ["consumption_" + x for x in c.columns]
     ann = pd.DataFrame(index=pd.Index(range(2006, 2026), name="year"))      # every year of the weather record
-    ann = ann.join(c)                                                         # consumption ends in 2022: NaN after
+    ann = ann.join(c)                                                         # consumption ends in 2024: NaN after
     ann["consumption_total"] = ann["consumption_domestic"] + ann["consumption_nondomestic"]
     ann["production"] = prod.set_index(prod["date"].dt.year)["value"].reindex(ann.index)
     ann["population"] = pop.set_index(pop["date"].dt.year)["population"].reindex(ann.index)   # thousand persons
