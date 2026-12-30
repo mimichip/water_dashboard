@@ -125,10 +125,11 @@ def annual_tab(a, tar):
                "Water consumption is published only up to 2024 and production up to 2022.")
     w = a.dropna(subset=["consumption_total"])
     last = w.iloc[-1]
+    last_prod = a.dropna(subset=["production"]).iloc[-1]
     c1, c2, c3, c4 = st.columns(4)
     c1.metric(f"Consumption {int(last['year'])} (MLD)", f"{last['consumption_total']:,.0f}")
-    c2.metric(f"Production {int(last['year'])} (MLD)", f"{last['production']:,.0f}")
-    c3.metric("Production not consumed (%)", f"{last['unaccounted_pct']:.0f}%",
+    c2.metric(f"Production {int(last_prod['year'])} (MLD)", f"{last_prod['production']:,.0f}")
+    c3.metric(f"Production not consumed {int(last_prod['year'])}", f"{last_prod['unaccounted_pct']:.0f}%",
               help="(Production − recorded consumption) ÷ production. Includes non-revenue water losses.")
     pop = a.dropna(subset=["population"]).iloc[-1]
     c4.metric(f"Population {int(pop['year'])}", f"{pop['population']:,.0f} k")
